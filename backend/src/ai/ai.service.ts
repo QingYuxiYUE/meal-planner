@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import Anthropic from '@anthropic-ai/sdk';
+import OpenAI from 'openai';
 
 export interface AIRecipe {
   name: string;
@@ -17,11 +17,12 @@ export interface AIRecipe {
 @Injectable()
 export class AiService {
   private readonly logger = new Logger(AiService.name);
-  private client: Anthropic;
+  private client: OpenAI;
 
   constructor(private config: ConfigService) {
-    this.client = new Anthropic({
-      apiKey: this.config.get<string>('ANTHROPIC_API_KEY', ''),
+    this.client = new OpenAI({
+      apiKey: this.config.get<string>('DASHSCOPE_API_KEY', ''),
+      baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
     });
   }
 
@@ -57,17 +58,15 @@ export class AiService {
 ]`;
 
     try {
-      const message = await this.client.messages.create({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 4096,
+      const response = await this.client.chat.completions.create({
+        model: 'qwen-turbo',
         messages: [{ role: 'user', content: prompt }],
+        max_tokens: 4096,
       });
 
-      const content = message.content[0];
-      if (content.type !== 'text') return [];
+      const text = response.choices[0]?.message?.content ?? '';
 
       // 提取 JSON（可能被 markdown 包裹）
-      const text = content.text;
       const jsonMatch = text.match(/\[[\s\S]*\]/);
       if (!jsonMatch) return [];
 

@@ -5,7 +5,7 @@
 ### 前置条件
 - Docker（运行 PostgreSQL）
 - Node.js 18+
-- Anthropic API Key（可在 backend/.env 中配置）
+- 通义千问 API Key（DashScope，可在 backend/.env 中配置）
 
 ### 1. 启动数据库
 
@@ -54,4 +54,4 @@ npm run dev
 |------|------|
 | DATABASE_URL | PostgreSQL 连接串 |
 | JWT_SECRET | JWT 签名密钥 |
-| ANTHROPIC_API_KEY | Claude API Key（AI 菜谱生成功能需要） |
+| DASHSCOPE_API_KEY | 通义千问 API Key（AI 菜谱生成功能需要，从 dashscope.console.aliyun.com 获取） |
