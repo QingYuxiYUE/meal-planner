@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String      @id @default(uuid())
+  email        String      @unique
+  passwordHash String      @map("password_hash")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  ingredients  Ingredient[]
+  preference   UserPreference?
+  histories    CookingHistory[]
+  shoppingLists ShoppingList[]
+
+  @@map("users")
+}
+
+model Ingredient {
+  id           String    @id @default(uuid())
+  name         String
+  category     String
+  quantity     Float
+  unit         String
+  purchaseDate DateTime  @default(now()) @map("purchase_date")
+  expiryDate   DateTime? @map("expiry_date")
+  userId       String    @map("user_id")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ingredients")
+}
+
+model UserPreference {
+  id         String   @id @default(uuid())
+  userId     String   @unique @map("user_id")
+  flavorTags Json     @default("[]") @map("flavor_tags")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model Recipe {
+  id              String             @id @default(uuid())
+  name            String
+  description     String             @default("")
+  cuisineType     String             @default("家常") @map("cuisine_type")
+  difficulty      String             @default("中等")
+  cookTimeMinutes Int                @default(30) @map("cook_time_minutes")
+  flavorTags      Json               @default("[]") @map("flavor_tags")
+  nutrition       Json               @default("{}") @map("nutrition")
+  source          String             @default("local")
+  ingredients     RecipeIngredient[]
+  steps           CookingStep[]
+  histories       CookingHistory[]
+
+  @@map("recipes")
+}
+
+model RecipeIngredient {
+  id               String  @id @default(uuid())
+  recipeId         String  @map("recipe_id")
+  ingredientName   String  @map("ingredient_name")
+  quantityRequired Float   @map("quantity_required")
+  unit             String
+  recipe           Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@map("recipe_ingredients")
+}
+
+model CookingStep {
+  id          String  @id @default(uuid())
+  recipeId    String  @map("recipe_id")
+  stepNumber  Int     @map("step_number")
+  description String
+  imageUrl    String? @map("image_url")
+  recipe      Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@map("cooking_steps")
+}
+
+model CookingHistory {
+  id       String   @id @default(uuid())
+  userId   String   @map("user_id")
+  recipeId String   @map("recipe_id")
+  cookedAt DateTime @default(now()) @map("cooked_at")
+  rating   Int?
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@map("cooking_histories")
+}
+
+model ShoppingList {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  items       Json     @default("[]")
+  createdAt   DateTime @default(now()) @map("created_at")
+  isCompleted Boolean  @default(false) @map("is_completed")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("shopping_lists")
+}
