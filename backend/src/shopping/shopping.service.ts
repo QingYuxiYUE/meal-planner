@@ -29,14 +29,24 @@ export class ShoppingService {
     });
   }
 
-  async updateItems(id: string, items: ShoppingItem[]) {
+  private async findOne(userId: string, id: string) {
+    const list = await this.prisma.shoppingList.findFirst({
+      where: { id, userId },
+    });
+    if (!list) throw new Error('购物清单不存在或无权限');
+    return list;
+  }
+
+  async updateItems(userId: string, id: string, items: ShoppingItem[]) {
+    await this.findOne(userId, id);
     return this.prisma.shoppingList.update({
       where: { id },
       data: { items: items as unknown as Prisma.InputJsonValue },
     });
   }
 
-  async complete(id: string) {
+  async complete(userId: string, id: string) {
+    await this.findOne(userId, id);
     return this.prisma.shoppingList.update({
       where: { id },
       data: { isCompleted: true },

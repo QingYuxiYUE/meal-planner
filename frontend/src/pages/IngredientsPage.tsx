@@ -31,6 +31,8 @@ export default function IngredientsPage() {
     try {
       const { data } = await api.get<Ingredient[]>('/ingredients');
       setIngredients(data);
+    } catch {
+      message.error('获取食材列表失败，请刷新重试');
     } finally {
       setLoading(false);
     }

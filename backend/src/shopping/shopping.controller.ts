@@ -22,14 +22,18 @@ export class ShoppingController {
 
   @Patch(':id/items')
   updateItems(
+    @Request() req: { user: { id: string } },
     @Param('id') id: string,
     @Body('items') items: ShoppingItem[],
   ) {
-    return this.service.updateItems(id, items);
+    return this.service.updateItems(req.user.id, id, items);
   }
 
   @Patch(':id/complete')
-  complete(@Param('id') id: string) {
-    return this.service.complete(id);
+  complete(
+    @Request() req: { user: { id: string } },
+    @Param('id') id: string,
+  ) {
+    return this.service.complete(req.user.id, id);
   }
 }

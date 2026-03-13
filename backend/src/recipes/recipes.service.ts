@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AiService } from '../ai/ai.service';
@@ -10,6 +10,8 @@ interface FlavorTag {
 
 @Injectable()
 export class RecipesService {
+  private readonly logger = new Logger(RecipesService.name);
+
   constructor(
     private prisma: PrismaService,
     private ai: AiService,
@@ -119,7 +121,7 @@ export class RecipesService {
           });
           topLocal.push({ ...saved, score: 0 });
         } catch (err) {
-          // AI 生成失败时跳过
+          this.logger.warn('AI 菜谱写入数据库失败', err);
         }
       }
     }

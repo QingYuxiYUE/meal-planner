@@ -14,11 +14,9 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       email: null,
       setAuth: (token, email) => {
-        localStorage.setItem('token', token);
         set({ token, email });
       },
       logout: () => {
-        localStorage.removeItem('token');
         set({ token: null, email: null });
       },
     }),
