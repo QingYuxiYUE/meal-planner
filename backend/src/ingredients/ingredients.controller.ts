@@ -10,27 +10,27 @@ export class IngredientsController {
   constructor(private service: IngredientsService) {}
 
   @Get()
-  findAll(@Request() req) {
+  findAll(@Request() req: { user: { id: string } }) {
     return this.service.findAll(req.user.id);
   }
 
   @Post()
-  create(@Request() req, @Body() dto: CreateIngredientDto) {
+  create(@Request() req: { user: { id: string } }, @Body() dto: CreateIngredientDto) {
     return this.service.create(req.user.id, dto);
   }
 
   @Patch(':id')
-  update(@Request() req, @Param('id') id: string, @Body() dto: UpdateIngredientDto) {
+  update(@Request() req: { user: { id: string } }, @Param('id') id: string, @Body() dto: UpdateIngredientDto) {
     return this.service.update(req.user.id, id, dto);
   }
 
   @Delete(':id')
-  remove(@Request() req, @Param('id') id: string) {
+  remove(@Request() req: { user: { id: string } }, @Param('id') id: string) {
     return this.service.remove(req.user.id, id);
   }
 
   @Patch(':id/deduct')
-  deduct(@Request() req, @Param('id') id: string, @Body('amount') amount: number) {
+  deduct(@Request() req: { user: { id: string } }, @Param('id') id: string, @Body('amount') amount: number) {
     return this.service.deduct(req.user.id, id, amount);
   }
 }

@@ -3,6 +3,8 @@ import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { IngredientsModule } from './ingredients/ingredients.module';
+import { PreferencesModule } from './preferences/preferences.module';
+import { AiModule } from './ai/ai.module';
 
 @Module({
   imports: [
@@ -10,6 +12,8 @@ import { IngredientsModule } from './ingredients/ingredients.module';
     PrismaModule,
     AuthModule,
     IngredientsModule,
+    PreferencesModule,
+    AiModule,
   ],
 })
 export class AppModule {}
